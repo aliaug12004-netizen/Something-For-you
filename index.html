@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Little gift for you</title>
+  <meta property="og:title" content="Little gift for you" />
+  <meta name="twitter:title" content="Little gift for you" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Great Vibes, Playfair Display, Lora -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --crimson: #6e0d1c;
+      --crimson-dark: #4a0611;
+      --crimson-light: #96162a;
+      --gold: #a67c46;
+      --gold-light: #d4af7a;
+      --parchment-base: #f2e4ce;
+      --parchment-edge: #dfc6a2;
+      --ink: #4e0914;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      font-family: 'Lora', Georgia, serif;
+      background: radial-gradient(circle at 50% 30%, #2b0f14 0%, #160609 65%, #0c0204 100%);
+      color: var(--ink);
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-script {
+      font-family: 'Great Vibes', cursive;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    .font-serif-body {
+      font-family: 'Lora', Georgia, serif;
+    }
+
+    /* Ambient Falling Petals & Sparkles Backdrop */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Dedicated Dense Rose-Petal Rain Overlay for Step 1 Card */
+    #step1-petal-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 15;
+    }
+
+    /* Main Mobile-First Vertical Card Container */
+    .app-frame {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      background-color: var(--parchment-base);
+      background-image:
+        radial-gradient(ellipse at 50% 45%, rgba(255, 249, 238, 0.72) 0%, rgba(235, 214, 182, 0.45) 65%, rgba(186, 148, 102, 0.65) 100%),
+        repeating-linear-gradient(0deg, rgba(139, 98, 52, 0.03) 0px, rgba(139, 98, 52, 0.03) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(90deg, rgba(139, 98, 52, 0.025) 0px, rgba(139, 98, 52, 0.025) 1px, transparent 1px, transparent 4px);
+      box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.85),
+        0 0 0 1px rgba(212, 175, 122, 0.25),
+        inset 0 0 55px rgba(128, 84, 42, 0.32);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    @media (min-width: 500px) {
+      .app-frame {
+        min-height: 820px;
+        height: 92dvh;
+        max-height: 880px;
+        border-radius: 28px;
+        margin: 16px auto;
+      }
+    }
+
+    /* Subtle Paper Grain Overlay */
+    .paper-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.35;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.28'/%3E%3C/svg%3E");
+      z-index: 2;
+    }
+
+    /* Step Transitions */
+    .step-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 22px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(14px) scale(0.985);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  visibility 0.65s;
+      z-index: 5;
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .step-screen::-webkit-scrollbar {
+      display: none;
+    }
+
+    .step-screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0) scale(1);
+      z-index: 6;
+    }
+
+    /* Crimson-Maroon Action Button ("Go >") */
+    .btn-go {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 13px 44px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #871324 0%, #630916 55%, #49050f 100%);
+      color: #fff8f0;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      border: 1.5px solid rgba(235, 198, 145, 0.45);
+      box-shadow:
+        0 8px 20px rgba(73, 5, 15, 0.42),
+        0 2px 5px rgba(0, 0, 0, 0.25),
+        inset 0 1px 1px rgba(255, 225, 225, 0.32);
+      cursor: pointer;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
+    }
+
+    .btn-go:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow:
+        0 12px 26px rgba(73, 5, 15, 0.5),
+        inset 0 1px 2px rgba(255, 235, 235, 0.45);
+      filter: brightness(1.06);
+    }
+
+    .btn-go:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    /* Lantern Warm Candle Flicker */
+    @keyframes lanternGlow {
+      0%, 100% { opacity: 0.85; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.07); }
+    }
+    .lantern-flame {
+      animation: lanternGlow 2.8s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    /* Vintage Ornate Border Box (Steps 2 & 4) */
+    .ornate-box {
+      position: relative;
+      background: rgba(249, 239, 223, 0.62);
+      border: 1.5px solid rgba(133, 86, 46, 0.55);
+      border-radius: 16px;
+      padding: 16px 22px;
+      box-shadow:
+        inset 0 0 0 3px rgba(249, 239, 223, 0.45),
+        inset 0 0 0 4px rgba(133, 86, 46, 0.3),
+        0 6px 18px rgba(84, 48, 22, 0.12);
+    }
+
+    /* 3D Glossy Balloons (Step 2) */
+    @keyframes balloonFloat1 {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    @keyframes balloonFloat2 {
+      0%, 100% { transform: translateY(-4px) rotate(1.5deg); }
+      50% { transform: translateY(4px) rotate(-1.5deg); }
+    }
+
+    .balloon-wrapper {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .balloon-wrapper:hover:not(.popped) {
+      transform: scale(1.06);
+    }
+    .balloon-wrapper:active:not(.popped) {
+      transform: scale(0.95);
+    }
+    .balloon-float-a {
+      animation: balloonFloat1 3.6s ease-in-out infinite;
+    }
+    .balloon-float-b {
+      animation: balloonFloat2 4.1s ease-in-out infinite;
+    }
+
+    .balloon-body {
+      width: 112px;
+      height: 134px;
+      border-radius: 50% 50% 48% 48% / 44% 44% 56% 56%;
+      position: relative;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .balloon-crimson {
+      background: radial-gradient(circle at 32% 28%, #d94c61 0%, #991326 32%, #630613 75%, #3d020a 100%);
+      box-shadow:
+        inset -10px -14px 22px rgba(25, 0, 4, 0.55),
+        inset 8px 10px 18px rgba(255, 190, 200, 0.35),
+        0 14px 24px rgba(68, 12, 20, 0.32);
+    }
+
+    .balloon-cream {
+      background: radial-gradient(circle at 32% 28%, #ffffff 0%, #f6ebd9 36%, #dec8a8 78%, #bfa37e 100%);
+      box-shadow:
+        inset -10px -14px 22px rgba(135, 106, 70, 0.38),
+        inset 8px 10px 18px rgba(255, 255, 255, 0.85),
+        0 14px 24px rgba(92, 68, 42, 0.24);
+    }
+
+    /* Specular Gloss Highlight */
+    .balloon-body::before {
+      content: '';
+      position: absolute;
+      top: 18px;
+      left: 22px;
+      width: 24px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0) 75%);
+      transform: rotate(-28deg);
+      pointer-events: none;
+    }
+
+    /* Balloon Knot */
+    .balloon-body::after {
+      content: '';
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 8px;
+      border-radius: 4px;
+      background: inherit;
+    }
+
+    .balloon-wrapper.popped .balloon-body {
+      transform: scale(1.45);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .balloon-popped-badge {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      opacity: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+      filter: drop-shadow(0 6px 12px rgba(78, 9, 20, 0.28));
+    }
+    .balloon-wrapper.popped .balloon-popped-badge {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    @keyframes emojiFloatPop {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-4px) scale(1.08); }
+    }
+    .balloon-wrapper.popped .balloon-popped-badge .emoji-char {
+      animation: emojiFloatPop 2.2s ease-in-out infinite;
+    }
+
+    /* "Something waiting for you" reveal banner */
+    .waiting-reveal-banner {
+      opacity: 0;
+      transform: translateY(8px) scale(0.95);
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .waiting-reveal-banner.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Torn/Ragged-Edge Aged Parchment Card (Steps 3 & 5) */
+    .parchment-sheet {
+      position: relative;
+      background:
+        radial-gradient(ellipse at 48% 45%, #fdf6e9 0%, #f3e2c6 62%, #dec096 100%);
+      box-shadow:
+        0 16px 36px rgba(58, 28, 10, 0.34),
+        inset 0 0 32px rgba(145, 96, 46, 0.32);
+      border-radius: 3px;
+      clip-path: polygon(
+        0% 1.2%, 3% 0.3%, 7% 1.4%, 12% 0.4%, 18% 1.1%, 24% 0.2%, 31% 1.3%, 38% 0.5%, 45% 1.2%, 52% 0.2%, 60% 1.4%, 68% 0.4%, 75% 1.1%, 83% 0.2%, 90% 1.3%, 96% 0.4%, 100% 1.2%,
+        99.2% 8%, 99.8% 16%, 99.1% 25%, 99.9% 35%, 99.2% 46%, 99.8% 57%, 99.1% 68%, 99.8% 79%, 99.2% 89%, 100% 98.8%,
+        95% 99.6%, 88% 98.7%, 81% 99.7%, 74% 98.8%, 66% 99.6%, 58% 98.6%, 50% 99.7%, 42% 98.8%, 34% 99.6%, 26% 98.7%, 18% 99.7%, 11% 98.8%, 4% 99.6%, 0% 98.7%,
+        0.8% 88%, 0.2% 77%, 0.9% 65%, 0.2% 53%, 0.8% 41%, 0.2% 29%, 0.9% 18%, 0.2% 9%
+      );
+    }
+    .parchment-sheet::before {
+      content: '';
+      position: absolute;
+      inset: 9px;
+      border: 1px solid rgba(128, 78, 36, 0.36);
+      pointer-events: none;
+    }
+
+    /* Step 4 Kraft Wax-Sealed Envelope */
+    .envelope-container {
+      position: relative;
+      width: 290px;
+      height: 196px;
+      cursor: pointer;
+      perspective: 1000px;
+      transition: transform 0.3s ease;
+    }
+    .envelope-container:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+    .envelope-container:active {
+      transform: scale(0.98);
+    }
+
+    .envelope-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, #e7cfa9 0%, #d4b282 55%, #be9662 100%);
+      border-radius: 6px;
+      box-shadow:
+        0 18px 34px rgba(56, 30, 10, 0.35),
+        inset 0 0 24px rgba(112, 72, 32, 0.32);
+      overflow: hidden;
+      border: 1px solid rgba(128, 86, 44, 0.45);
+    }
+
+    /* Envelope Flap */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 112px;
+      background: linear-gradient(180deg, #ecd6b3 0%, #d2ae7c 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 96%);
+      transform-origin: top center;
+      transition: transform 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 4;
+      filter: drop-shadow(0 5px 7px rgba(62, 34, 12, 0.28));
+    }
+
+    .envelope-container.opened .envelope-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-container.opened .wax-seal-group {
+      transform: translate(-50%, -50%) scale(0.4) rotate(25deg);
+      opacity: 0;
+    }
+
+    .wax-seal-group {
+      position: absolute;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+      transition: transform 0.45s ease, opacity 0.4s ease;
+    }
+
+    @keyframes pulseSeal {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.06); }
+    }
+    .envelope-container:not(.opened) .wax-seal-group {
+      animation: pulseSeal 2.6s ease-in-out infinite;
+    }
+
+    /* Burst Particle */
+    .burst-particle {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      animation: particleFly 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes particleFly {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) scale(1) rotate(0deg);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--dx), var(--dy)) scale(0.3) rotate(var(--rot));
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Floating Rose Petals & Golden Sparkles -->
+  <canvas id="ambient-canvas"></canvas>
+
+  <!-- Main Vertical Vintage Card -->
+  <main class="app-frame" id="app-frame">
+    <div class="paper-grain"></div>
+
+    <!-- Subtle Audio Toggle Button -->
+    <button id="audio-toggle" aria-label="Toggle Sound" title="Toggle Sound"
+      class="absolute top-3.5 right-3.5 z-30 w-9 h-9 rounded-full flex items-center justify-center bg-[#f7ead6]/80 border border-[#a67c46]/40 text-[#6e0d1c] shadow-sm hover:scale-105 transition">
+      <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="icon-sound-off" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+
+    <!-- =========================================================
+         STEP 1: "A Little Surprise For You" + "Go >"
+    ========================================================== -->
+    <section id="step-1" class="step-screen active">
+      <!-- Dense Rose-Petal Rain Shower Directly Across First Page -->
+      <canvas id="step1-petal-canvas"></canvas>
+
+      <!-- Top Antique Moroccan Lantern, Vintage Book & Roses -->
+      <div class="w-full relative flex items-start justify-between pt-0">
+        <!-- Ornate Antique Brass Moroccan Lantern SVG -->
+        <div class="relative -ml-3 -mt-3 w-32 h-40 flex-shrink-0 z-10">
+          <svg viewBox="0 0 150 195" class="w-full h-full drop-shadow-xl">
+            <defs>
+              <radialGradient id="lanternLight" cx="50%" cy="56%" r="52%">
+                <stop offset="0%" stop-color="#fffbe0" stop-opacity="1"/>
+                <stop offset="40%" stop-color="#ffbe55" stop-opacity="0.9"/>
+                <stop offset="75%" stop-color="#ff8811" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#ff6a00" stop-opacity="0"/>
+              </radialGradient>
+              <linearGradient id="antiqueBronze" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#1f140f"/>
+                <stop offset="45%" stop-color="#473022"/>
+                <stop offset="100%" stop-color="#1a100c"/>
+              </linearGradient>
+            </defs>
+            <!-- Top Ring & Finial -->
+            <circle cx="72" cy="14" r="8" fill="none" stroke="#241711" stroke-width="3.2"/>
+            <path d="M66 22 L78 22 L75 30 L69 30 Z" fill="#2e1e16"/>
+            <!-- Pierced Dome Cap -->
+            <path d="M40 52 C44 32, 60 27, 72 27 C84 27, 100 32, 104 52 Z" fill="url(#antiqueBronze)"/>
+            <circle cx="60" cy="42" r="2.2" fill="#ffcf75" opacity="0.8"/>
+            <circle cx="72" cy="39" r="2.5" fill="#ffcf75" opacity="0.9"/>
+            <circle cx="84" cy="42" r="2.2" fill="#ffcf75" opacity="0.8"/>
+            <rect x="36" y="51" width="72" height="7" rx="3" fill="#241711"/>
+            <!-- Warm Candle Halo -->
+            <circle cx="72" cy="104" r="54" fill="url(#lanternLight)" class="lantern-flame"/>
+            <!-- Glass & Filigree Panels -->
+            <path d="M42 58 L35 148 L109 148 L102 58 Z" fill="rgba(255, 224, 152, 0.38)" stroke="#241711" stroke-width="3.5"/>
+            <line x1="72" y1="58" x2="72" y2="148" stroke="#241711" stroke-width="2.6"/>
+            <!-- Moroccan Arch Lattice -->
+            <path d="M42 78 Q57 60 72 78 Q87 60 102 78" fill="none" stroke="#241711" stroke-width="2.2"/>
+            <path d="M40 96 Q56 80 72 96 Q88 80 104 96" fill="none" stroke="#241711" stroke-width="1.6" opacity="0.85"/>
+            <!-- Pillar Candle & Flame -->
+            <rect x="64" y="114" width="16" height="32" rx="2" fill="#fff6e5"/>
+            <path d="M72 91 Q79 102 72 112 Q65 102 72 91 Z" fill="#fff7c2" class="lantern-flame"/>
+            <!-- Ornate Base -->
+            <rect x="31" y="148" width="82" height="8" rx="3" fill="#241711"/>
+            <path d="M38 156 L106 156 L99 166 L45 166 Z" fill="url(#antiqueBronze)"/>
+          </svg>
+        </div>
+
+        <!-- Top-Right Leather-Bound Vintage Book & Jasmine/Rose Cluster -->
+        <div class="relative w-44 h-36 -mr-3 -mt-2 pointer-events-none">
+          <!-- Gold-Embossed Vintage Leather Book -->
+          <svg viewBox="0 0 150 115" class="absolute top-3 right-0 w-36 h-28 drop-shadow-lg transform rotate-[14deg]">
+            <defs>
+              <linearGradient id="leatherCover" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#4d2618"/>
+                <stop offset="60%" stop-color="#33170d"/>
+                <stop offset="100%" stop-color="#1f0d07"/>
+              </linearGradient>
+            </defs>
+            <!-- Pages Edge -->
+            <path d="M16 28 L128 14 L138 78 L26 94 Z" fill="#e8d5b5" stroke="#8a6840" stroke-width="1"/>
+            <!-- Leather Cover -->
+            <path d="M12 22 L125 8 L134 72 L21 88 Z" fill="url(#leatherCover)" stroke="#1f0d07" stroke-width="1.5"/>
+            <!-- Gold Filigree Border -->
+            <path d="M22 29 L116 17 L123 65 L29 79 Z" fill="none" stroke="#c99e57" stroke-width="1.3" opacity="0.85"/>
+            <circle cx="72" cy="48" r="11" fill="none" stroke="#c99e57" stroke-width="1.2" opacity="0.85"/>
+            <circle cx="72" cy="48" r="4" fill="#c99e57" opacity="0.75"/>
+          </svg>
+          <!-- Jasmine & Rose Cluster -->
+          <div class="w-full h-full" data-floral="top-right"></div>
+        </div>
+      </div>
+
+      <!-- Center Ornate Frame: "A Little Surprise For You" -->
+      <div class="w-full flex flex-col items-center my-auto px-2 z-10">
+        <div class="relative w-full max-w-[335px] py-8 px-6 text-center">
+          <!-- Ornate Corner Flourishes SVG -->
+          <svg viewBox="0 0 320 230" class="absolute inset-0 w-full h-full pointer-events-none text-[#8c5828]" fill="none">
+            <rect x="14" y="14" width="292" height="202" rx="18" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.45"/>
+            <!-- Top Center Botanical Crown Flourish -->
+            <path d="M118 14 Q160 -4 202 14" stroke="currentColor" stroke-width="1.4"/>
+            <path d="M160 4 L164 12 L160 19 L156 12 Z" fill="#7a1524"/>
+            <circle cx="147" cy="11" r="2.2" fill="#8c5828"/>
+            <circle cx="173" cy="11" r="2.2" fill="#8c5828"/>
+            <!-- Corner Scrolls -->
+            <path d="M14 44 C14 22, 22 14, 44 14 M22 36 C22 24, 24 22, 36 22" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M306 44 C306 22, 298 14, 276 14 M298 36 C298 24, 296 22, 284 22" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M14 186 C14 208, 22 216, 44 216 M22 194 C22 206, 24 208, 36 208" stroke="currentColor" stroke-width="1.5"/>
+            <path d="M306 186 C306 208, 298 216, 276 216 M298 194 C298 206, 296 208, 284 208" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+
+          <h1 class="font-serif-display italic font-semibold text-[2.38rem] leading-[1.16] text-[#5c0815] tracking-wide drop-shadow-sm">
+            A Little<br/>Surprise<br/>For You
+          </h1>
+
+          <!-- Heart Divider -->
+          <div class="flex items-center justify-center gap-3 mt-5">
+            <span class="h-[1px] w-16 bg-gradient-to-r from-transparent to-[#7c3f2c]"></span>
+            <span class="text-[#6e0d1c] text-sm">♥</span>
+            <span class="h-[1px] w-16 bg-gradient-to-l from-transparent to-[#7c3f2c]"></span>
+          </div>
+        </div>
+
+        <!-- Go > Button -->
+        <button onclick="goToStep(2)" class="btn-go mt-3" aria-label="Go to next step">
+          <span>Go</span>
+          <svg class="w-4 h-4 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bottom Vintage Lace Doily & Crimson Rose/Jasmine Garland -->
+      <div class="w-full relative pt-2">
+        <!-- Intricate Crocheted Lace Doily Corner -->
+        <svg viewBox="0 0 260 120" class="absolute -bottom-4 -right-4 w-64 h-28 opacity-75 pointer-events-none">
+          <defs>
+            <pattern id="laceMesh" width="12" height="12" patternUnits="userSpaceOnUse">
+              <circle cx="6" cy="6" r="4.5" fill="none" stroke="#fffdf8" stroke-width="1.1"/>
+              <circle cx="6" cy="6" r="1.2" fill="#fffdf8"/>
+            </pattern>
+          </defs>
+          <path d="M30 120 C40 55, 115 20, 260 18 L260 120 Z" fill="url(#laceMesh)"/>
+          <path d="M30 120 C40 55, 115 20, 260 18" fill="none" stroke="#fffdf8" stroke-width="3" stroke-dasharray="4 4"/>
+        </svg>
+        <div class="w-full h-24 pointer-events-none" data-floral="bottom-garland"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STEP 2: "Click on each balloon and pop them all."
+    ========================================================== -->
+    <section id="step-2" class="step-screen">
+      <!-- Top Floral Border -->
+      <div class="w-full h-24 -mt-2 pointer-events-none" data-floral="top-garland"></div>
+
+      <!-- Ornate Instruction Frame -->
+      <div class="ornate-box w-full max-w-[330px] text-center my-1">
+        <p class="font-serif-display italic font-semibold text-[1.65rem] leading-[1.24] text-[#5e0916]">
+          Click on each<br/>balloon and<br/>pop them all.
+        </p>
+        <div class="flex items-center justify-center gap-2.5 mt-2.5">
+          <span class="h-[1px] w-14 bg-[#85562e]/50"></span>
+          <span class="text-[#6e0d1c] text-xs">♥</span>
+          <span class="h-[1px] w-14 bg-[#85562e]/50"></span>
+        </div>
+      </div>
+
+      <!-- "Something waiting for you" Reveal Prompt (Appears as balloons pop) -->
+      <div id="waiting-banner" class="waiting-reveal-banner px-4 py-1.5 rounded-full bg-[#fbf1e1]/90 border border-[#a67c46]/45 shadow-sm">
+        <p class="font-serif-display italic font-semibold text-[1.02rem] text-[#6e0d1c] tracking-wide">
+          ✨ Something waiting for you ✨
+        </p>
+      </div>
+
+      <!-- 2x2 Balloon Grid with Custom Emojis: 🥳, 🥰, 💕, 💖 -->
+      <div class="grid grid-cols-2 gap-x-9 gap-y-3 my-auto py-1" id="balloon-grid">
+        <!-- Balloon 1: Top-Left Crimson Red -> 🥳 -->
+        <div class="balloon-wrapper balloon-float-a" data-balloon="0" onclick="popBalloon(this, event)">
+          <div class="balloon-body balloon-crimson"></div>
+          <div class="balloon-popped-badge">
+            <span class="emoji-char text-[3.35rem] leading-none">🥳</span>
+          </div>
+          <!-- Satin Crimson Bow + Hanging String -->
+          <svg width="46" height="54" viewBox="0 0 46 58" class="-mt-1 pointer-events-none">
+            <path d="M23 12 Q21 34 24 56" stroke="#7a1626" stroke-width="1.4" fill="none"/>
+            <path d="M23 8 C12 0, 4 6, 11 13 C16 16, 21 11, 23 8 Z" fill="#8f1124"/>
+            <path d="M23 8 C34 0, 42 6, 35 13 C30 16, 25 11, 23 8 Z" fill="#730a1a"/>
+            <path d="M21 10 L13 24 L18 25 L23 12 Z" fill="#730a1a"/>
+            <path d="M25 10 L33 24 L28 25 L23 12 Z" fill="#8f1124"/>
+            <rect x="20" y="6" width="6" height="6" rx="2" fill="#590612"/>
+          </svg>
+        </div>
+
+        <!-- Balloon 2: Top-Right Pearlescent Cream -> 🥰 -->
+        <div class="balloon-wrapper balloon-float-b" data-balloon="1" onclick="popBalloon(this, event)">
+          <div class="balloon-body balloon-cream"></div>
+          <div class="balloon-popped-badge">
+            <span class="emoji-char text-[3.35rem] leading-none">🥰</span>
+          </div>
+          <svg width="46" height="54" viewBox="0 0 46 58" class="-mt-1 pointer-events-none">
+            <path d="M23 12 Q25 34 22 56" stroke="#7a1626" stroke-width="1.4" fill="none"/>
+            <path d="M23 8 C12 0, 4 6, 11 13 C16 16, 21 11, 23 8 Z" fill="#8f1124"/>
+            <path d="M23 8 C34 0, 42 6, 35 13 C30 16, 25 11, 23 8 Z" fill="#730a1a"/>
+            <path d="M21 10 L13 24 L18 25 L23 12 Z" fill="#730a1a"/>
+            <path d="M25 10 L33 24 L28 25 L23 12 Z" fill="#8f1124"/>
+            <rect x="20" y="6" width="6" height="6" rx="2" fill="#590612"/>
+          </svg>
+        </div>
+
+        <!-- Balloon 3: Bottom-Left Pearlescent Cream -> 💕 -->
+        <div class="balloon-wrapper balloon-float-b" data-balloon="2" onclick="popBalloon(this, event)">
+          <div class="balloon-body balloon-cream"></div>
+          <div class="balloon-popped-badge">
+            <span class="emoji-char text-[3.35rem] leading-none">💕</span>
+          </div>
+          <svg width="46" height="54" viewBox="0 0 46 58" class="-mt-1 pointer-events-none">
+            <path d="M23 12 Q21 34 23 56" stroke="#9e825c" stroke-width="1.4" fill="none"/>
+            <path d="M23 8 C12 0, 4 6, 11 13 C16 16, 21 11, 23 8 Z" fill="#8f1124"/>
+            <path d="M23 8 C34 0, 42 6, 35 13 C30 16, 25 11, 23 8 Z" fill="#730a1a"/>
+            <path d="M21 10 L13 24 L18 25 L23 12 Z" fill="#730a1a"/>
+            <path d="M25 10 L33 24 L28 25 L23 12 Z" fill="#8f1124"/>
+            <rect x="20" y="6" width="6" height="6" rx="2" fill="#590612"/>
+          </svg>
+        </div>
+
+        <!-- Balloon 4: Bottom-Right Crimson Red -> 💖 -->
+        <div class="balloon-wrapper balloon-float-a" data-balloon="3" onclick="popBalloon(this, event)">
+          <div class="balloon-body balloon-crimson"></div>
+          <div class="balloon-popped-badge">
+            <span class="emoji-char text-[3.35rem] leading-none">💖</span>
+          </div>
+          <svg width="46" height="54" viewBox="0 0 46 58" class="-mt-1 pointer-events-none">
+            <path d="M23 12 Q24 34 22 56" stroke="#7a1626" stroke-width="1.4" fill="none"/>
+            <path d="M23 8 C12 0, 4 6, 11 13 C16 16, 21 11, 23 8 Z" fill="#8f1124"/>
+            <path d="M23 8 C34 0, 42 6, 35 13 C30 16, 25 11, 23 8 Z" fill="#730a1a"/>
+            <path d="M21 10 L13 24 L18 25 L23 12 Z" fill="#730a1a"/>
+            <path d="M25 10 L33 24 L28 25 L23 12 Z" fill="#8f1124"/>
+            <rect x="20" y="6" width="6" height="6" rx="2" fill="#590612"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Bottom Floral Garland -->
+      <div class="w-full h-24 -mb-2 pointer-events-none" data-floral="bottom-garland"></div>
+    </section>
+
+    <!-- =========================================================
+         STEP 3: "You are Special for me" + "Go >"
+    ========================================================== -->
+    <section id="step-3" class="step-screen">
+      <!-- Top Floral Garland -->
+      <div class="w-full h-24 -mt-2 pointer-events-none" data-floral="top-garland"></div>
+
+      <!-- Center Aged Parchment Card -->
+      <div class="w-full flex flex-col items-center my-auto px-2">
+        <div class="parchment-sheet w-full max-w-[325px] py-11 px-6 text-center transform -rotate-[0.8deg]">
+          <!-- Corner Jasmine Accent -->
+          <div class="absolute -top-3 -right-2 w-16 h-16 pointer-events-none" data-floral="mini-jasmine"></div>
+
+          <h2 class="font-script text-[3.4rem] leading-[1.06] text-[#5e0916] drop-shadow-sm">
+            You are<br/>Special<br/>for me
+          </h2>
+
+          <!-- Ornamental Heart Flourish -->
+          <div class="mt-5 flex items-center justify-center">
+            <svg width="170" height="28" viewBox="0 0 170 28" fill="none">
+              <path d="M10 18 Q45 22 72 14" stroke="#5e0916" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M160 14 Q125 10 98 14" stroke="#5e0916" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M85 23 C85 23 73 14 73 8 C73 4 77 2 80 2 C83 2 85 5 85 5 C85 5 87 2 90 2 C93 2 97 4 97 8 C97 14 85 23 85 23 Z"
+                stroke="#5e0916" stroke-width="1.8" fill="none"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Go > Button -->
+        <button onclick="goToStep(4)" class="btn-go mt-7" aria-label="Go to message envelope">
+          <span>Go</span>
+          <svg class="w-4 h-4 stroke-[2.5]" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Bottom Floral Garland -->
+      <div class="w-full h-24 -mb-2 pointer-events-none" data-floral="bottom-garland"></div>
+    </section>
+
+    <!-- =========================================================
+         STEP 4: "A message for you..." + Wax-Sealed Envelope
+    ========================================================== -->
+    <section id="step-4" class="step-screen">
+      <!-- Top Floral Garland -->
+      <div class="w-full h-24 -mt-2 pointer-events-none" data-floral="top-garland"></div>
+
+      <!-- Heading: "A message for you..." -->
+      <div class="text-center mt-1">
+        <h2 class="font-serif-display italic font-semibold text-[2rem] leading-[1.18] text-[#5e0916]">
+          A message<br/>for you...
+        </h2>
+        <div class="flex items-center justify-center gap-3 mt-3">
+          <span class="h-[1px] w-16 bg-[#7c3f2c]/60"></span>
+          <span class="text-[#6e0d1c] text-sm">♥</span>
+          <span class="h-[1px] w-16 bg-[#7c3f2c]/60"></span>
+        </div>
+      </div>
+
+      <!-- Centerpiece: Realistic Kraft Envelope with Rustic Twine & Crimson Wax Seal -->
+      <div class="my-auto py-3 flex items-center justify-center">
+        <div class="envelope-container" id="envelope-box" onclick="openEnvelope(event)" role="button" tabindex="0" aria-label="Click on the envelope to open">
+          <div class="envelope-body">
+            <!-- Envelope Side & Bottom Folds -->
+            <svg viewBox="0 0 290 196" class="absolute inset-0 w-full h-full pointer-events-none">
+              <!-- Left Flap -->
+              <polygon points="0,0 148,102 0,196" fill="#d9b98b" stroke="#b38c59" stroke-width="1"/>
+              <!-- Right Flap -->
+              <polygon points="290,0 142,102 290,196" fill="#d3b180" stroke="#b38c59" stroke-width="1"/>
+              <!-- Bottom Flap -->
+              <polygon points="0,196 145,92 290,196" fill="#dfbe90" stroke="#a8804c" stroke-width="1.2"/>
+            </svg>
+
+            <!-- Top Animated Flap -->
+            <div class="envelope-flap"></div>
+
+            <!-- Rustic Jute Twine Bow -->
+            <svg viewBox="0 0 290 196" class="absolute inset-0 w-full h-full z-5 pointer-events-none">
+              <!-- Twine Legs -->
+              <path d="M145 102 Q115 148 92 196" stroke="#8a6236" stroke-width="2.6" fill="none"/>
+              <path d="M145 102 Q175 148 198 196" stroke="#785229" stroke-width="2.6" fill="none"/>
+              <!-- Twine Bow Loops -->
+              <path d="M145 102 C102 68, 72 95, 102 114 C118 123, 136 108, 145 102 Z" stroke="#8a6236" stroke-width="2.8" fill="none"/>
+              <path d="M145 102 C188 68, 218 95, 188 114 C172 123, 154 108, 145 102 Z" stroke="#785229" stroke-width="2.8" fill="none"/>
+            </svg>
+
+            <!-- Tucked White Jasmine Sprig -->
+            <svg viewBox="0 0 80 80" class="absolute top-[22%] left-[52%] w-16 h-16 z-5 pointer-events-none">
+              <path d="M8 58 Q28 38 48 18" stroke="#4c6b32" stroke-width="2" fill="none"/>
+              <ellipse cx="26" cy="44" rx="8" ry="4" transform="rotate(-35 26 44)" fill="#4c6b32"/>
+              <ellipse cx="38" cy="30" rx="7" ry="3.5" transform="rotate(-25 38 30)" fill="#5d803e"/>
+              <!-- White Jasmine Blossom -->
+              <g transform="translate(36, 40)">
+                <circle cx="0" cy="-7" r="4.5" fill="#fffdf8"/>
+                <circle cx="7" cy="-2" r="4.5" fill="#fffaf0"/>
+                <circle cx="4" cy="6" r="4.5" fill="#fffdf8"/>
+                <circle cx="-4" cy="6" r="4.5" fill="#f7eedc"/>
+                <circle cx="-7" cy="-2" r="4.5" fill="#fffdf8"/>
+                <circle cx="0" cy="0" r="2.5" fill="#e5b94c"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Crimson Wax Seal with Embossed Heart -->
+          <div class="wax-seal-group">
+            <svg width="64" height="64" viewBox="0 0 64 64" class="drop-shadow-md">
+              <defs>
+                <radialGradient id="waxGrad" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#b5192e"/>
+                  <stop offset="55%" stop-color="#7d0b1b"/>
+                  <stop offset="100%" stop-color="#4d040e"/>
+                </radialGradient>
+              </defs>
+              <!-- Irregular Organic Wax Edges -->
+              <path d="M32 4 C40 3, 48 6, 54 12 C59 18, 61 26, 60 34 C59 43, 54 51, 47 56 C39 61, 29 61, 20 57 C11 53, 5 45, 4 35 C3 25, 7 15, 15 9 C21 5, 26 4, 32 4 Z"
+                fill="url(#waxGrad)"/>
+              <!-- Inner Wax Rim -->
+              <circle cx="32" cy="32" r="20" fill="none" stroke="#47030c" stroke-width="2.2" opacity="0.75"/>
+              <circle cx="32" cy="32" r="19" fill="none" stroke="#cf3a4f" stroke-width="1" opacity="0.5"/>
+              <!-- Embossed Heart -->
+              <path d="M32 41 C32 41 21 33 21 27 C21 23.5 24 21 27 21 C29.5 21 31.2 22.8 32 24.2 C32.8 22.8 34.5 21 37 21 C40 21 43 23.5 43 27 C43 33 32 41 32 41 Z"
+                fill="none" stroke="#e05a6d" stroke-width="1.8"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instruction Box Below Envelope -->
+      <div class="ornate-box w-full max-w-[325px] text-center mb-1">
+        <p class="font-serif-display italic font-semibold text-[1.45rem] leading-[1.25] text-[#5e0916]">
+          Click on the<br/>envelope to open.
+        </p>
+        <div class="flex items-center justify-center gap-2.5 mt-2">
+          <span class="h-[1px] w-14 bg-[#85562e]/50"></span>
+          <span class="text-[#6e0d1c] text-xs">♥</span>
+          <span class="h-[1px] w-14 bg-[#85562e]/50"></span>
+        </div>
+      </div>
+
+      <!-- Bottom Floral Garland -->
+      <div class="w-full h-24 -mb-2 pointer-events-none" data-floral="bottom-garland"></div>
+    </section>
+
+    <!-- =========================================================
+         STEP 5: Full-Height Birthday Parchment Scroll
+    ========================================================== -->
+    <section id="step-5" class="step-screen py-3 px-4">
+      <!-- Top Rose & Jasmine Frame -->
+      <div class="w-full h-16 -mt-2 flex-shrink-0 pointer-events-none" data-floral="top-garland"></div>
+
+      <!-- Main Parchment Scroll -->
+      <div class="parchment-sheet w-full max-w-[375px] px-6 py-6 my-auto text-center">
+        <!-- Heading: "Happy Birthday" -->
+        <h1 class="font-script text-[2.95rem] leading-[1.05] text-[#5e0916] drop-shadow-sm">
+          Happy Birthday
+        </h1>
+
+        <!-- Ornamental Heart Divider -->
+        <div class="flex items-center justify-center my-2">
+          <svg width="150" height="22" viewBox="0 0 150 22" fill="none">
+            <path d="M12 13 Q42 16 64 11" stroke="#5e0916" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M138 11 Q108 8 86 11" stroke="#5e0916" stroke-width="1.4" stroke-linecap="round"/>
+            <path d="M75 19 C75 19 65 11.5 65 6.5 C65 3.5 68 1.5 70.5 1.5 C73 1.5 75 4 75 4 C75 4 77 1.5 79.5 1.5 C82 1.5 85 3.5 85 6.5 C85 11.5 75 19 75 19 Z"
+              stroke="#5e0916" stroke-width="1.6" fill="none"/>
+          </svg>
+        </div>
+
+        <!-- Exact Paragraph 1 -->
+        <p class="font-serif-body italic font-medium text-[0.98rem] leading-[1.52] text-[#4a0812] mt-2">
+          May Allah always keep you happy, healthy and blessed. May He fill your life with peace, success and endless happiness. May all your good prayers be accepted, and may your coming years bring many new opportunities, achievements and reasons to smile.
+        </p>
+
+        <!-- Exact Paragraph 2 -->
+        <p class="font-serif-body italic font-medium text-[0.98rem] leading-[1.52] text-[#4a0812] mt-4">
+          You are special to me. 💖 Whether we stay in touch or not, whether we talk or our conversations become less frequent, that will never change. You will always have a special place in my heart. ♡
+        </p>
+
+        <!-- Bottom Ornamental Heart Divider -->
+        <div class="flex items-center justify-center gap-2.5 mt-4">
+          <span class="h-[1px] w-14 bg-[#5e0916]/60"></span>
+          <span class="text-[#5e0916] text-sm">♡</span>
+          <span class="h-[1px] w-14 bg-[#5e0916]/60"></span>
+        </div>
+      </div>
+
+      <!-- Bottom Floral Garland + Subtle Replay Button -->
+      <div class="w-full relative flex flex-col items-center flex-shrink-0">
+        <div class="w-full h-16 -mb-1 pointer-events-none" data-floral="bottom-garland"></div>
+        <button onclick="resetSurprise()"
+          class="relative z-20 -mt-3 px-4 py-1 rounded-full text-[0.72rem] tracking-wider uppercase font-serif-display text-[#5e0916]/80 bg-[#f9eedc]/85 border border-[#a67c46]/40 hover:bg-[#f9eedc] hover:text-[#5e0916] transition shadow-sm">
+          ↻ Replay
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =====================================================================
+       1. PHOTOREALISTIC BOTANICAL ARTWORK (Velvety Crimson Roses & White Jasmine)
+    ===================================================================== */
+    let uidCounter = 0;
+
+    function createRoseSVG(size = 86, rotate = 0) {
+      const id = ++uidCounter;
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 120 120" style="transform: rotate(${rotate}deg);" class="drop-shadow-lg">
+          <defs>
+            <radialGradient id="roseDeep_${id}" cx="45%" cy="42%" r="58%">
+              <stop offset="0%" stop-color="#9e0b22"/>
+              <stop offset="55%" stop-color="#690514"/>
+              <stop offset="100%" stop-color="#2e0107"/>
+            </radialGradient>
+            <radialGradient id="roseVelvet_${id}" cx="35%" cy="30%" r="68%">
+              <stop offset="0%" stop-color="#d6243e"/>
+              <stop offset="48%" stop-color="#8c0a1d"/>
+              <stop offset="100%" stop-color="#42020b"/>
+            </radialGradient>
+          </defs>
+          <!-- Serrated Dark Forest Rose Leaves -->
+          <path d="M22 86 C4 74, 6 52, 24 46 C36 56, 34 74, 22 86 Z" fill="#233d1a"/>
+          <path d="M22 86 L24 52" stroke="#3c5e2e" stroke-width="1.2"/>
+          <path d="M98 84 C116 70, 114 48, 96 42 C84 52, 86 70, 98 84 Z" fill="#2c4a21"/>
+          <path d="M98 84 L96 48" stroke="#476e37" stroke-width="1.2"/>
+          <path d="M60 18 C48 4, 72 4, 60 18 Z" fill="#27421d"/>
+
+          <!-- Outer Guard Petals -->
+          <circle cx="60" cy="60" r="44" fill="url(#roseDeep_${id})"/>
+          <path d="M22 56 C16 32, 42 16, 62 24 C82 14, 106 32, 98 58 C106 82, 82 102, 60 96 C36 102, 14 82, 22 56 Z"
+            fill="url(#roseVelvet_${id})" stroke="#380109" stroke-width="1.2"/>
+
+          <!-- Second Layered Cupped Petals -->
+          <path d="M30 58 C26 36, 48 24, 64 32 C82 26, 94 44, 86 64 C90 82, 70 92, 56 86 C38 92, 24 76, 30 58 Z"
+            fill="#8f0b1e" stroke="#45020c" stroke-width="1.3"/>
+          <path d="M36 52 C38 34, 58 28, 72 38 C84 46, 80 68, 66 76 C48 82, 32 68, 36 52 Z"
+            fill="#ad1329" stroke="#4d030e" stroke-width="1.2"/>
+
+          <!-- Inner Tight Velvety Heart Spiral -->
+          <path d="M44 58 C42 44, 56 36, 68 44 C76 50, 72 66, 60 70 C48 72, 42 62, 48 52 C53 45, 64 46, 64 55 C64 61, 56 63, 54 58"
+            fill="none" stroke="#360108" stroke-width="2" stroke-linecap="round"/>
+          <!-- Subtle Velvet Highlight Rim -->
+          <path d="M38 40 Q56 28 74 39" fill="none" stroke="#e84860" stroke-width="1.1" opacity="0.55" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function createJasmineClusterSVG(size = 76, rotate = 0) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 110 110" style="transform: rotate(${rotate}deg);" class="drop-shadow-md">
+          <!-- Deep Green Glossy Jasmine Leaves -->
+          <path d="M18 68 C8 54, 18 38, 34 44 C36 56, 28 66, 18 68 Z" fill="#2d4a20"/>
+          <path d="M88 64 C98 50, 88 34, 72 40 C70 52, 78 62, 88 64 Z" fill="#385928"/>
+          <path d="M52 88 C42 76, 52 62, 66 68 C68 78, 60 86, 52 88 Z" fill="#29421d"/>
+
+          <!-- Unopened Cream Jasmine Buds -->
+          <g transform="translate(82, 26) rotate(28)">
+            <path d="M0 14 C-4 6, -3 -4, 0 -10 C3 -4, 4 6, 0 14 Z" fill="#f7eedc" stroke="#d9c6a3" stroke-width="0.7"/>
+            <path d="M-3 12 L0 16 L3 12" fill="none" stroke="#466933" stroke-width="1.4"/>
+          </g>
+          <g transform="translate(22, 30) rotate(-32)">
+            <path d="M0 13 C-3.5 5, -2.5 -4, 0 -9 C2.5 -4, 3.5 5, 0 13 Z" fill="#fffaf0" stroke="#d9c6a3" stroke-width="0.7"/>
+            <path d="M-3 11 L0 15 L3 11" fill="none" stroke="#466933" stroke-width="1.4"/>
+          </g>
+
+          <!-- 5-Petal Star White Jasmine Blossom 1 -->
+          <g transform="translate(42, 46)">
+            <path d="M0 -3 C-5 -12, -4 -21, 0 -24 C4 -21, 5 -12, 0 -3 Z" fill="#fffdf9"/>
+            <path d="M3 -1 C11 -6, 20 -5, 23 -1 C20 3, 11 4, 3 -1 Z" fill="#faf1e1"/>
+            <path d="M2 2 C8 10, 8 19, 4 22 C0 19, -2 10, 2 2 Z" fill="#fffdf9"/>
+            <path d="M-2 2 C-8 10, -8 19, -4 22 C0 19, 2 10, -2 2 Z" fill="#f5e8d0"/>
+            <path d="M-3 -1 C-11 -6, -20 -5, -23 -1 C-20 3, -11 4, -3 -1 Z" fill="#fffdf9"/>
+            <!-- Golden-Yellow Stamen Center -->
+            <circle cx="0" cy="0" r="3.4" fill="#e8b938"/>
+            <circle cx="0" cy="0" r="1.5" fill="#c78d18"/>
+          </g>
+
+          <!-- 5-Petal Star White Jasmine Blossom 2 -->
+          <g transform="translate(70, 56) scale(0.86) rotate(22)">
+            <path d="M0 -3 C-5 -12, -4 -21, 0 -24 C4 -21, 5 -12, 0 -3 Z" fill="#fffdf9"/>
+            <path d="M3 -1 C11 -6, 20 -5, 23 -1 C20 3, 11 4, 3 -1 Z" fill="#faf1e1"/>
+            <path d="M2 2 C8 10, 8 19, 4 22 C0 19, -2 10, 2 2 Z" fill="#fffdf9"/>
+            <path d="M-2 2 C-8 10, -8 19, -4 22 C0 19, 2 10, -2 2 Z" fill="#f5e8d0"/>
+            <path d="M-3 -1 C-11 -6, -20 -5, -23 -1 C-20 3, -11 4, -3 -1 Z" fill="#fffdf9"/>
+            <circle cx="0" cy="0" r="3.4" fill="#e8b938"/>
+          </g>
+        </svg>
+      `;
+    }
+
+    function createFallenPetalSVG(rotate = 0, scale = 1) {
+      return `
+        <svg width="${32 * scale}" height="${24 * scale}" viewBox="0 0 32 24" style="transform: rotate(${rotate}deg);" class="drop-shadow">
+          <path d="M4 13 C2 4, 18 1, 27 8 C30 15, 18 23, 8 19 C5 18, 4 15, 4 13 Z" fill="#7d091a"/>
+          <path d="M7 12 C12 7, 21 8, 24 12" fill="none" stroke="#b51930" stroke-width="0.9" opacity="0.6"/>
+        </svg>
+      `;
+    }
+
+    function populateFloralDecorations() {
+      document.querySelectorAll('[data-floral="top-right"]').forEach(el => {
+        el.innerHTML = `
+          <div class="relative w-full h-full">
+            <div class="absolute top-1 right-16">${createJasmineClusterSVG(68, 12)}</div>
+            <div class="absolute -top-3 -right-3">${createRoseSVG(82, 24)}</div>
+            <div class="absolute top-20 right-14">${createFallenPetalSVG(18, 0.85)}</div>
+          </div>
+        `;
+      });
+
+      document.querySelectorAll('[data-floral="top-garland"]').forEach(el => {
+        el.innerHTML = `
+          <div class="relative w-full h-full flex items-start justify-between px-1">
+            <div class="-ml-4 -mt-4">${createRoseSVG(84, -15)}</div>
+            <div class="-mt-2">${createJasmineClusterSVG(74, 8)}</div>
+            <div class="mt-2">${createFallenPetalSVG(-22, 0.8)}</div>
+            <div class="-mt-2">${createJasmineClusterSVG(68, -18)}</div>
+            <div class="-mr-4 -mt-4">${createRoseSVG(82, 22)}</div>
+          </div>
+        `;
+      });
+
+      document.querySelectorAll('[data-floral="bottom-garland"]').forEach(el => {
+        el.innerHTML = `
+          <div class="relative w-full h-full flex items-end justify-between px-1">
+            <div class="-ml-4 -mb-4">${createRoseSVG(86, 18)}</div>
+            <div class="-mb-1">${createJasmineClusterSVG(76, -12)}</div>
+            <div class="mb-3">${createFallenPetalSVG(14, 1.05)}</div>
+            <div class="-mb-2">${createJasmineClusterSVG(64, 24)}</div>
+            <div class="-mr-4 -mb-4">${createRoseSVG(84, -24)}</div>
+          </div>
+        `;
+      });
+
+      document.querySelectorAll('[data-floral="mini-jasmine"]').forEach(el => {
+        el.innerHTML = createJasmineClusterSVG(68, 20);
+      });
+    }
+
+    /* =====================================================================
+       2. WEB AUDIO API SYNTHESIZER (Chimes, Balloon Pop, Envelope Open)
+    ===================================================================== */
+    let audioCtx = null;
+    let isMuted = false;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          audioCtx = new AudioContext();
+        }
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    document.getElementById('audio-toggle').addEventListener('click', () => {
+      initAudio();
+      isMuted = !isMuted;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+    });
+
+    function playChime(freq = 523.25, duration = 0.55) {
+      if (isMuted) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.25, now + duration);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.11, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      } catch (e) {}
+    }
+
+    function playPopSound() {
+      if (isMuted) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      } catch (e) {}
+    }
+
+    function playCelebrationChord() {
+      if (isMuted) return;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, idx) => {
+        setTimeout(() => playChime(n, 0.9), idx * 110);
+      });
+    }
+
+    /* =====================================================================
+       3. PARTICLE BURST HELPER (Balloon Pop & Envelope Open)
+    ===================================================================== */
+    function spawnBurst(x, y, count = 16) {
+      const colors = ['#8f1124', '#d4af7a', '#fffaf0', '#b81d33', '#e8c589'];
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'burst-particle';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 45 + Math.random() * 65;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 360}deg`);
+        el.style.width = `${6 + Math.random() * 6}px`;
+        el.style.height = `${6 + Math.random() * 6}px`;
+        el.style.borderRadius = i % 2 === 0 ? '50%' : '2px';
+        el.style.backgroundColor = colors[i % colors.length];
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 900);
+      }
+    }
+
+    /* =====================================================================
+       4. STEP NAVIGATION & INTERACTION LOGIC
+    ===================================================================== */
+    let currentStep = 1;
+    let poppedCount = 0;
+    let envelopeOpened = false;
+
+    function goToStep(stepNum) {
+      playChime(stepNum === 5 ? 659.25 : 523.25, 0.5);
+      document.querySelectorAll('.step-screen').forEach(sec => {
+        sec.classList.remove('active');
+      });
+      const target = document.getElementById(`step-${stepNum}`);
+      if (target) {
+        target.scrollTop = 0;
+        target.classList.add('active');
+        currentStep = stepNum;
+      }
+      if (typeof setPetalRainMode === 'function') {
+        setPetalRainMode(stepNum === 1 ? 'shower' : 'gentle');
+      }
+      if (stepNum === 5) {
+        playCelebrationChord();
+      }
+    }
+
+    function popBalloon(wrapper, event) {
+      if (wrapper.classList.contains('popped')) return;
+      wrapper.classList.add('popped');
+      playPopSound();
+
+      const rect = wrapper.getBoundingClientRect();
+      const cx = event && event.clientX ? event.clientX : rect.left + rect.width / 2;
+      const cy = event && event.clientY ? event.clientY : rect.top + rect.height / 2;
+      spawnBurst(cx, cy, 18);
+
+      // Reveal "Something waiting for you" prompt
+      const waitingBanner = document.getElementById('waiting-banner');
+      if (waitingBanner) {
+        waitingBanner.classList.add('visible');
+      }
+
+      poppedCount++;
+      if (poppedCount >= 4) {
+        setTimeout(() => {
+          goToStep(3);
+        }, 1250);
+      }
+    }
+
+    function openEnvelope(event) {
+      if (envelopeOpened) return;
+      envelopeOpened = true;
+      const env = document.getElementById('envelope-box');
+      env.classList.add('opened');
+      playChime(659.25, 0.65);
+
+      const rect = env.getBoundingClientRect();
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+
+      setTimeout(() => {
+        goToStep(5);
+      }, 850);
+    }
+
+    function resetSurprise() {
+      poppedCount = 0;
+      envelopeOpened = false;
+      document.querySelectorAll('.balloon-wrapper').forEach(b => b.classList.remove('popped'));
+      const waitingBanner = document.getElementById('waiting-banner');
+      if (waitingBanner) waitingBanner.classList.remove('visible');
+      const env = document.getElementById('envelope-box');
+      if (env) env.classList.remove('opened');
+      resetStep1PetalRain();
+      goToStep(1);
+    }
+
+    /* =====================================================================
+       5. DEDICATED STEP 1 ROSE-PETAL RAIN SHOWER + AMBIENT CANVAS
+    ===================================================================== */
+    let petalRainMode = 'shower';
+    let step1Petals = [];
+    let step1Canvas = null;
+    let step1Ctx = null;
+
+    function setPetalRainMode(mode) {
+      petalRainMode = mode;
+    }
+
+    function createStep1Petal(w, h, startAbove = false) {
+      const palettes = [
+        { light: '#d62843', mid: '#8e0b20', dark: '#4d030e' },
+        { light: '#c21b35', mid: '#7a0819', dark: '#3e010a' },
+        { light: '#e03a55', mid: '#9e1026', dark: '#590411' },
+        { light: '#ad132a', mid: '#690514', dark: '#330108' }
+      ];
+      const palette = palettes[Math.floor(Math.random() * palettes.length)];
+      const scale = 0.65 + Math.random() * 0.85;
+      return {
+        x: Math.random() * w,
+        y: startAbove ? -20 - Math.random() * h * 0.9 : Math.random() * h - h * 0.15,
+        size: 8.5 * scale,
+        speedY: 1.7 + Math.random() * 2.3,
+        speedX: (Math.random() - 0.5) * 0.95,
+        rotation: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.055,
+        flipPhase: Math.random() * Math.PI * 2,
+        flipSpeed: 0.04 + Math.random() * 0.045,
+        swayPhase: Math.random() * Math.PI * 2,
+        swaySpeed: 0.025 + Math.random() * 0.025,
+        opacity: 0.72 + Math.random() * 0.25,
+        palette
+      };
+    }
+
+    function resetStep1PetalRain() {
+      if (!step1Canvas) return;
+      const w = step1Canvas.width;
+      const h = step1Canvas.height;
+      step1Petals = Array.from({ length: 68 }, () => createStep1Petal(w, h, true));
+    }
+
+    function startStep1PetalRain() {
+      step1Canvas = document.getElementById('step1-petal-canvas');
+      if (!step1Canvas) return;
+      step1Ctx = step1Canvas.getContext('2d');
+
+      function resizeStep1Canvas() {
+        const parent = step1Canvas.parentElement;
+        if (!parent) return;
+        step1Canvas.width = parent.clientWidth || 440;
+        step1Canvas.height = parent.clientHeight || 820;
+      }
+
+      resizeStep1Canvas();
+      window.addEventListener('resize', resizeStep1Canvas);
+
+      step1Petals = Array.from({ length: 68 }, () =>
+        createStep1Petal(step1Canvas.width, step1Canvas.height, false)
+      );
+
+      function renderStep1Petals() {
+        if (currentStep === 1 && step1Ctx && step1Canvas) {
+          const w = step1Canvas.width;
+          const h = step1Canvas.height;
+          step1Ctx.clearRect(0, 0, w, h);
+
+          for (let i = 0; i < step1Petals.length; i++) {
+            const p = step1Petals[i];
+            p.swayPhase += p.swaySpeed;
+            p.flipPhase += p.flipSpeed;
+            p.y += p.speedY;
+            p.x += p.speedX + Math.sin(p.swayPhase) * 0.85;
+            p.rotation += p.rotSpeed;
+
+            if (p.y > h + 24) {
+              Object.assign(p, createStep1Petal(w, h, false));
+              p.y = -18 - Math.random() * 35;
+              p.x = Math.random() * w;
+            }
+            if (p.x > w + 24) p.x = -20;
+            if (p.x < -24) p.x = w + 20;
+
+            const flipScaleY = 0.45 + Math.abs(Math.cos(p.flipPhase)) * 0.55;
+
+            step1Ctx.save();
+            step1Ctx.translate(p.x, p.y);
+            step1Ctx.rotate(p.rotation);
+            step1Ctx.scale(1, flipScaleY);
+            step1Ctx.globalAlpha = p.opacity;
+
+            // Shaded Velvet Rose Petal Shape
+            const grad = step1Ctx.createRadialGradient(
+              -p.size * 0.25, -p.size * 0.25, p.size * 0.1,
+              0, 0, p.size * 1.15
+            );
+            grad.addColorStop(0, p.palette.light);
+            grad.addColorStop(0.65, p.palette.mid);
+            grad.addColorStop(1, p.palette.dark);
+
+            step1Ctx.fillStyle = grad;
+            step1Ctx.beginPath();
+            step1Ctx.moveTo(0, -p.size * 0.9);
+            step1Ctx.bezierCurveTo(
+              p.size * 1.15, -p.size * 0.75,
+              p.size * 1.2, p.size * 0.55,
+              0, p.size * 0.95
+            );
+            step1Ctx.bezierCurveTo(
+              -p.size * 1.2, p.size * 0.55,
+              -p.size * 1.15, -p.size * 0.75,
+              0, -p.size * 0.9
+            );
+            step1Ctx.fill();
+
+            // Subtle petal vein highlight
+            step1Ctx.strokeStyle = 'rgba(255, 195, 205, 0.24)';
+            step1Ctx.lineWidth = 0.7;
+            step1Ctx.beginPath();
+            step1Ctx.moveTo(0, -p.size * 0.55);
+            step1Ctx.quadraticCurveTo(p.size * 0.18, 0, 0, p.size * 0.65);
+            step1Ctx.stroke();
+
+            step1Ctx.restore();
+          }
+        }
+        requestAnimationFrame(renderStep1Petals);
+      }
+
+      renderStep1Petals();
+    }
+
+    function startAmbientCanvas() {
+      const canvas = document.getElementById('ambient-canvas');
+      const ctx = canvas.getContext('2d');
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const petalColors = [
+        'rgba(168, 22, 44, 0.58)',
+        'rgba(125, 9, 26, 0.62)',
+        'rgba(198, 42, 68, 0.48)',
+        'rgba(138, 18, 36, 0.52)'
+      ];
+
+      const particles = Array.from({ length: 78 }, (_, i) => ({
+        x: Math.random() * width,
+        y: Math.random() * height - height * 0.2,
+        size: 4 + Math.random() * 5.5,
+        speedY: 1.5 + Math.random() * 2.1,
+        speedX: (Math.random() - 0.5) * 1.1,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.06,
+        swayPhase: Math.random() * Math.PI * 2,
+        isPetal: i % 6 !== 0,
+        color: petalColors[i % petalColors.length]
+      }));
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+        const isShower = petalRainMode === 'shower';
+        const activeCount = isShower ? particles.length : 30;
+        const speedMultiplier = isShower ? 1.15 : 0.42;
+
+        for (let i = 0; i < activeCount; i++) {
+          const p = particles[i];
+          p.swayPhase += 0.035;
+          p.y += p.speedY * speedMultiplier;
+          p.x += p.speedX * speedMultiplier + Math.sin(p.swayPhase) * (isShower ? 0.75 : 0.35);
+          p.angle += p.spin * (isShower ? 1.25 : 0.7);
+
+          if (p.y > height + 20) {
+            p.y = -18 - Math.random() * 40;
+            p.x = Math.random() * width;
+          }
+          if (p.x > width + 24) p.x = -20;
+          if (p.x < -24) p.x = width + 20;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.angle);
+          if (p.isPetal) {
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.moveTo(0, -p.size * 0.85);
+            ctx.bezierCurveTo(
+              p.size * 1.1, -p.size * 0.7,
+              p.size * 1.15, p.size * 0.65,
+              0, p.size * 0.9
+            );
+            ctx.bezierCurveTo(
+              -p.size * 1.15, p.size * 0.65,
+              -p.size * 1.1, -p.size * 0.7,
+              0, -p.size * 0.85
+            );
+            ctx.fill();
+          } else {
+            ctx.fillStyle = 'rgba(235, 198, 130, 0.55)';
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    }
+
+    window.onload = function () {
+      populateFloralDecorations();
+      startStep1PetalRain();
+      startAmbientCanvas();
+    };
+  </script>
+</body>
+</html>
